@@ -199,8 +199,15 @@ img { max-width: 100%; display: block; }
 
 /* Titulos de las paginas de inicio, carrito y formularios */
 .portada h1, .carrito-titulo h1, .auth-card h1 { font-size: 48px; font-weight: 300; margin: 0 0 10px 0; }
-.favoritos h2, .newsletter h2, .resumen h2 { font-size: 32px; font-weight: 300; margin: 0 0 10px 0; }
 .categoria-tarjeta h3, .producto-datos h3, .carrito-item h3, .tarjeta-extra h3 { font-size: 18px; font-weight: 600; margin: 0 0 8px 0; }
+
+/* Utilidades compartidas por todas las paginas de la tienda (antes vivian en carrito.css y style-form.css) */
+.solo-lector { position: absolute; left: -9999px; }
+.texto-suave { color: var(--color-texto); font-size: 14px; margin: 4px 0; }
+.existencia { color: var(--verde-estado); font-size: 13px; margin: 4px 0; }
+.ruta { font-size: 12px; color: var(--color-texto); }
+.ruta a { color: var(--color-texto); }
+.auth-ayuda { font-size: 12px; color: var(--color-texto); margin: 6px 0 0 0; }
 
 /* Botones */
 .boton, input[type="submit"] {
@@ -282,7 +289,6 @@ img { max-width: 100%; display: block; }
 
 @media (max-width: 768px) {
     .portada h1, .carrito-titulo h1, .auth-card h1 { font-size: 32px; }
-    .favoritos h2, .newsletter h2, .resumen h2 { font-size: 26px; }
 
     .barra-superior, .encabezado-principal { padding-left: 15px; padding-right: 15px; }
     .encabezado-principal { grid-template-columns: 1fr auto auto; }

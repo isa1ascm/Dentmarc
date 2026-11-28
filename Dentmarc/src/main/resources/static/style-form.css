@@ -17,10 +17,19 @@
 .auth-card .fila-check input { width: auto; }
 .auth-enlaces { display: flex; justify-content: space-between; align-items: center; gap: 15px; font-size: 14px; margin-top: 12px; }
 .auth-pie { text-align: center; font-size: 14px; color: var(--color-texto); margin-top: 20px; }
-.auth-ayuda { font-size: 12px; color: var(--color-texto); margin: 6px 0 0 0; }
 .paso { font-size: 12px; font-weight: bold; color: var(--color-primario); margin: 0 0 8px 0; }
 .dos-columnas { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
 .auth-barra { height: 4px; border-radius: 4px; background: linear-gradient(90deg, var(--color-primario) 50%, var(--color-borde) 50%); margin: 16px 0; }
+
+/* Layout de login y registro: panel de marca a la izquierda, formulario a la derecha */
+.auth-container { display: grid; grid-template-columns: 1fr 1fr; min-height: 100vh; }
+.auth-marca { display: flex; flex-direction: column; justify-content: space-between; gap: 32px; padding: 48px; background: linear-gradient(135deg, var(--color-primario), var(--color-secundario)); color: var(--blanco); }
+.auth-marca img { width: 180px; height: auto; border-radius: 16px; }
+.auth-marca h2 { font-size: 40px; font-weight: 300; margin: 0 0 12px 0; }
+.auth-marca p { margin: 0; line-height: 1.5; }
+.auth-marca .etiqueta { display: inline-block; background: rgba(255, 255, 255, 0.15); color: var(--blanco); font-size: 12px; padding: 6px 12px; border-radius: 20px; margin: 0 0 16px 0; }
+.auth-datos { display: flex; gap: 24px; font-size: 14px; }
+.auth-beneficios { display: grid; gap: 8px; font-size: 14px; }
 
 /* Responsive */
 @media (max-width: 1024px) {
@@ -37,3 +46,7 @@
     .auth-card h1 { font-size: 30px; }
     .dos-columnas { grid-template-columns: 1fr; gap: 0; }
 }
+
+.auth-beneficios h3 { font-size: 16px; font-weight: 600; margin: 0 0 4px 0; }
+.auth-beneficios p { font-size: 13px; opacity: 0.85; }
+.auth-beneficios { list-style: none; }

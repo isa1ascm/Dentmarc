@@ -53,10 +53,10 @@ class StorefrontApiTests {
         String login = """
                 {"email":"mariana@clinicadental.mx","contrasenia":"Cliente123!"}
                 """;
-        String response = mockMvc.perform(post("/api/v1/auth/login")
+        String response = mockMvc.perform(post("/api/v1/tokens")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(login))
-                .andExpect(status().isOk())
+                .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.token").isNotEmpty())
                 .andReturn().getResponse().getContentAsString();
         JsonNode json = objectMapper.readTree(response);
@@ -74,7 +74,7 @@ class StorefrontApiTests {
                 {"nombre":"","apellidos":"Prueba","email":"no-es-correo","telefono":"123",
                  "tipoPractica":"CLINICA","contrasenia":"corta"}
                 """;
-        mockMvc.perform(post("/api/v1/auth/register")
+        mockMvc.perform(post("/api/v1/customers")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(registration))
                 .andExpect(status().isBadRequest())
@@ -99,7 +99,7 @@ class StorefrontApiTests {
         String loginResponse = mockMvc.perform(post("/api/v1/auth/login")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(login))
-                .andExpect(status().isOk())
+                .andExpect(status().isCreated())
                 .andReturn().getResponse().getContentAsString();
         String token = objectMapper.readTree(loginResponse).get("token").asText();
         Producto producto = productoRepository.findAll().stream()

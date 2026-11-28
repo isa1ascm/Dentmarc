@@ -13,6 +13,9 @@ import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.web.HttpMediaTypeNotSupportedException;
+import org.springframework.web.bind.MissingServletRequestParameterException;
+import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 
 import java.time.Instant;
 import java.util.List;
@@ -62,7 +65,18 @@ public class ApiExceptionHandler {
     @ExceptionHandler(IllegalArgumentException.class)
     public ResponseEntity<ErrorResponse> handleIllegalArgument(IllegalArgumentException exception,
                                                                HttpServletRequest request) {
-        return response(HttpStatus.BAD_REQUEST, exception.getMessage(), request, List.of());
+        logger.warn("Solicitud inválida en {}: {}", request.getRequestURI(), exception.getMessage());
+        return response(HttpStatus.BAD_REQUEST, "La solicitud no es válida.", request, List.of());
+    }
+
+    @ExceptionHandler({MethodArgumentTypeMismatchException.class, MissingServletRequestParameterException.class})
+    public ResponseEntity<ErrorResponse> handleBadParameter(Exception exception, HttpServletRequest request) {
+        return response(HttpStatus.BAD_REQUEST, "Un parámetro de la solicitud es inválido o falta.", request, List.of());
+    }
+
+    @ExceptionHandler(HttpMediaTypeNotSupportedException.class)
+    public ResponseEntity<ErrorResponse> handleMediaType(HttpMediaTypeNotSupportedException exception, HttpServletRequest request) {
+        return response(HttpStatus.UNSUPPORTED_MEDIA_TYPE, "El contenido debe enviarse como application/json.", request, List.of());
     }
 
     @ExceptionHandler(Exception.class)

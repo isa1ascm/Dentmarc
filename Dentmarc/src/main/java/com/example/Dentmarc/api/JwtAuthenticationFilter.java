@@ -1,5 +1,8 @@
 package com.example.Dentmarc.api;
 
+import com.example.Dentmarc.models.enums.Rol;
+import com.example.Dentmarc.models.Usuario;
+import com.example.Dentmarc.repository.UsuarioRepository;
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.JwtException;
 import jakarta.servlet.FilterChain;
@@ -17,41 +20,36 @@ import java.util.List;
 
 @Component
 public class JwtAuthenticationFilter extends OncePerRequestFilter {
-    private final JwtService jwtService;
-    private final ApiErrorWriter errorWriter;
+    public static final String JWT_ERROR_ATTRIBUTE = "dentmarc.jwt.error";
 
-    public JwtAuthenticationFilter(JwtService jwtService, ApiErrorWriter errorWriter) {
+    private final JwtService jwtService;
+    private final UsuarioRepository usuarioRepository;
+
+    public JwtAuthenticationFilter(JwtService jwtService, UsuarioRepository usuarioRepository) {
         this.jwtService = jwtService;
-        this.errorWriter = errorWriter;
+        this.usuarioRepository = usuarioRepository;
     }
 
     @Override
     protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response,
                                     FilterChain filterChain) throws ServletException, IOException {
         String authorization = request.getHeader("Authorization");
-        if (authorization == null || !authorization.startsWith("Bearer ")) {
-            filterChain.doFilter(request, response);
-            return;
-        }
-
-        Claims claims;
-        try {
-            claims = jwtService.parseToken(authorization.substring(7));
-            String email = claims.getSubject();
-            if (email == null || email.isBlank()) {
-                throw new JwtException("JWT subject is missing");
+        if (authorization != null && authorization.startsWith("Bearer ")) {
+            try {
+                Claims claims = jwtService.parseToken(authorization.substring(7));
+                String email = claims.getSubject();
+                Usuario usuario = email == null ? null : usuarioRepository.findByEmail(email).orElse(null);
+                if (usuario == null || usuario.getRol() != Rol.USUARIO) {
+                    throw new JwtException("Usuario no válido para este token");
+                }
+                SecurityContextHolder.getContext().setAuthentication(
+                        new UsernamePasswordAuthenticationToken(usuario.getEmail(), null,
+                                List.of(new SimpleGrantedAuthority("ROLE_" + usuario.getRol().name()))));
+            } catch (JwtException | IllegalArgumentException exception) {
+                SecurityContextHolder.clearContext();
+                request.setAttribute(JWT_ERROR_ATTRIBUTE, "El token JWT no es válido o ha expirado.");
             }
-        } catch (JwtException | IllegalArgumentException exception) {
-            SecurityContextHolder.clearContext();
-            errorWriter.write(request, response, HttpServletResponse.SC_UNAUTHORIZED,
-                    "Unauthorized", "El token JWT no es válido o ha expirado.");
-            return;
         }
-
-        UsernamePasswordAuthenticationToken authentication =
-                new UsernamePasswordAuthenticationToken(claims.getSubject(), null,
-                        List.of(new SimpleGrantedAuthority("ROLE_USUARIO")));
-        SecurityContextHolder.getContext().setAuthentication(authentication);
         filterChain.doFilter(request, response);
     }
 }
