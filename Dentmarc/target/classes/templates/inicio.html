@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <title>Dentmarc - Inicio</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <link rel="stylesheet" href="../static/styles.css" th:href="@{/styles.css}">
+    <link rel="stylesheet" href="../static/style-inicio.css" th:href="@{/style-inicio.css}">
+
+</head>
+
+<body class="fondo-claro">
+<header th:replace="~{fragmentos :: encabezado}"></header>
+
+<main>
+    <section class="portada">
+        <div class="portada-texto">
+            <p class="etiqueta">✦ Todo para renovar tu consultorio</p>
+            <h1>Precisión clínica, compras sin complicaciones.</h1>
+            <p class="portada-descripcion">Insumos, instrumental y equipamiento seleccionados para acompañar cada procedimiento.</p>
+            <a href="/categorias" class="boton">→ Explorar catálogo</a>
+        </div>
+        <div class="portada-imagen">
+            <img src="/img/hero-consultorio.jpg" alt="Consultorio dental equipado">
+            <p class="portada-nota"><strong>Distribuidores autorizados</strong><br>Productos originales y con garantía</p>
+        </div>
+    </section>
+
+    <section id="api-home-categories" class="categorias" aria-label="Categorías de productos">
+        <p class="texto-suave">Cargando categorías...</p>
+    </section>
+
+    <section class="favoritos">
+        <div class="favoritos-titulo">
+            <div>
+                <p class="etiqueta-seccion">CATÁLOGO DENTMARC</p>
+                <h2>Productos disponibles</h2>
+            </div>
+            <a href="/categorias">Ver todos los productos →</a>
+        </div>
+        <p id="catalog-message" class="auth-ayuda" aria-live="polite" hidden></p>
+        <div id="api-featured" class="productos" aria-live="polite">
+            <p class="texto-suave">Cargando productos...</p>
+        </div>
+
+        <ul class="beneficios">
+            <li><strong>Envío nacional</strong><br>Entrega de 24 a 72 h</li>
+            <li><strong>Compra segura</strong><br>Pagos protegidos</li>
+            <li><strong>Cambios simples</strong><br>30 días para devolver</li>
+            <li><strong>Soporte clínico</strong><br>Asesoría especializada</li>
+        </ul>
+    </section>
+
+</main>
+
+<dialog id="product-detail" class="product-detail-dialog">
+    <button id="product-detail-close" type="button" aria-label="Cerrar detalle">×</button>
+    <h2 id="product-detail-name"></h2>
+    <p id="product-detail-brand"></p>
+    <p id="product-detail-category"></p>
+    <p>SKU: <span id="product-detail-sku"></span></p>
+    <p>Precio: <strong id="product-detail-price"></strong></p>
+    <p id="product-detail-stock"></p>
+</dialog>
+<footer th:replace="~{fragmentos :: pie}"></footer>
+<script th:src="@{/storefront-catalog.js}" defer></script>
+</body>
+
+</html>

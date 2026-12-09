@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8">
+    <title>Dentmarc - Carrito</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" th:href="@{/styles.css}">
+    <link rel="stylesheet" th:href="@{/carrito.css}">
+</head>
+<body class="fondo-claro">
+<header th:replace="~{fragmentos :: encabezado}"></header>
+
+<main class="carrito-contenedor">
+    <p class="ruta"><a th:href="@{/inicio}">Inicio</a> / Carrito</p>
+    <p id="cart-message" class="auth-ayuda" aria-live="polite" hidden></p>
+    <div class="carrito-titulo">
+        <div>
+            <h1>Tu carrito</h1>
+            <p class="texto-suave"><span id="cart-product-count">0</span> productos · Revisa cantidades antes de continuar.</p>
+        </div>
+        <a th:href="@{/productos}">← Seguir comprando</a>
+    </div>
+
+    <div class="carrito-columnas">
+        <section id="cart-items" class="carrito-lista" aria-live="polite">
+            <p class="texto-suave">Consultando carrito...</p>
+        </section>
+
+        <aside class="resumen">
+            <h2>Resumen de compra</h2>
+            <dl>
+                <dt>Subtotal</dt><dd id="cart-subtotal">$0.00</dd>
+            </dl>
+            <div class="resumen-total"><strong>Total</strong><p id="cart-total">$0.00 MXN</p></div>
+            <p class="texto-suave">El envío se calculará cuando esté disponible el checkout.</p>
+            <p id="cart-empty" class="texto-suave" hidden>
+                Tu carrito está vacío. <a th:href="@{/productos}">Explora el catálogo.</a>
+            </p>
+            <p class="texto-suave">El módulo de pedidos y pago aún no está disponible.</p>
+        </aside>
+    </div>
+</main>
+
+<footer th:replace="~{fragmentos :: pie}"></footer>
+<script th:src="@{/storefront-cart.js}" defer></script>
+</body>
+</html>

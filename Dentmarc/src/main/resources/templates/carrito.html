@@ -32,11 +32,17 @@
                 <dt>Subtotal</dt><dd id="cart-subtotal">$0.00</dd>
             </dl>
             <div class="resumen-total"><strong>Total</strong><p id="cart-total">$0.00 MXN</p></div>
-            <p class="texto-suave">El envío se calculará cuando esté disponible el checkout.</p>
             <p id="cart-empty" class="texto-suave" hidden>
                 Tu carrito está vacío. <a th:href="@{/productos}">Explora el catálogo.</a>
             </p>
-            <p class="texto-suave">El módulo de pedidos y pago aún no está disponible.</p>
+            <form id="checkout-form" class="checkout-form">
+                <label for="delivery-address">Dirección de entrega</label>
+                <textarea id="delivery-address" name="direccionEntrega" rows="3" maxlength="500" required
+                          placeholder="Calle, número, colonia, ciudad y código postal"></textarea>
+                <button id="checkout-button" class="boton" type="submit" disabled>Confirmar pedido</button>
+                <p id="checkout-message" class="auth-ayuda" aria-live="polite" hidden></p>
+                <p class="texto-suave">El pedido se registra y descuenta existencias. El pago en línea no está integrado.</p>
+            </form>
         </aside>
     </div>
 </main>
