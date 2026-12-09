@@ -16,7 +16,7 @@
             event.preventDefault();
             api.showMessage(document.getElementById("auth-message"), "", false);
             try {
-                const result = await api.request("/auth/login", {
+                const result = await api.request("/tokens", {
                     method: "POST",
                     body: {
                         email: document.getElementById("correo").value,
@@ -36,7 +36,7 @@
             event.preventDefault();
             api.showMessage(document.getElementById("auth-message"), "", false);
             try {
-                const result = await api.request("/auth/register", {
+                const result = await api.request("/customers", {
                     method: "POST",
                     body: {
                         nombre: document.getElementById("nombre").value,
