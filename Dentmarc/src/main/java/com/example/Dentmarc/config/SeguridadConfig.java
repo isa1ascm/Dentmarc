@@ -1,20 +1,25 @@
 package com.example.Dentmarc.config;
 
+import com.example.Dentmarc.api.ApiSecurityErrorHandler;
+import com.example.Dentmarc.api.JwtAuthenticationFilter;
 import com.example.Dentmarc.service.AdminUserDetailsService;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.core.annotation.Order;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.core.annotation.Order;
+import org.springframework.http.HttpMethod;
+import org.springframework.security.config.Customizer;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
-import org.springframework.http.HttpMethod;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
+import org.springframework.web.cors.CorsConfiguration;
+import org.springframework.web.cors.CorsConfigurationSource;
+import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 
-import com.example.Dentmarc.api.JwtAuthenticationFilter;
-import com.example.Dentmarc.api.ApiSecurityErrorHandler;
+import java.util.List;
 
 // El panel (/admin/**) solo lo ve un administrador con sesion activa; el resto de la tienda sigue publica.
 // CSRF queda habilitado (por defecto), asi que los formularios deben usar th:action.
@@ -30,11 +35,23 @@ public class SeguridadConfig {
 	}
 
 	@Bean
+	public CorsConfigurationSource corsConfigurationSource() {
+		CorsConfiguration config = new CorsConfiguration();
+		config.setAllowedOriginPatterns(List.of("*"));
+		config.setAllowedMethods(List.of("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"));
+		config.setAllowedHeaders(List.of("*"));
+		UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
+		source.registerCorsConfiguration("/api/**", config);
+		return source;
+	}
+
+	@Bean
 	@Order(1)
 	public SecurityFilterChain apiFiltro(HttpSecurity http,
-	                                     JwtAuthenticationFilter jwtAuthenticationFilter,
-	                                     ApiSecurityErrorHandler apiSecurityErrorHandler) throws Exception {
+										 JwtAuthenticationFilter jwtAuthenticationFilter,
+										 ApiSecurityErrorHandler apiSecurityErrorHandler) throws Exception {
 		http.securityMatcher("/api/**")
+				.cors(Customizer.withDefaults())
 				.csrf(csrf -> csrf.disable())
 				.sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
 				.exceptionHandling(exceptions -> exceptions
@@ -43,7 +60,7 @@ public class SeguridadConfig {
 				.authorizeHttpRequests(auth -> auth
 						.requestMatchers(HttpMethod.POST, "/api/v1/tokens", "/api/v1/customers").permitAll()
 						.requestMatchers(HttpMethod.GET, "/api/v1/products/**", "/api/v1/categories/**").permitAll()
-                        .anyRequest().hasRole("USUARIO"))
+						.anyRequest().hasRole("USUARIO"))
 				.addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class);
 		return http.build();
 	}
