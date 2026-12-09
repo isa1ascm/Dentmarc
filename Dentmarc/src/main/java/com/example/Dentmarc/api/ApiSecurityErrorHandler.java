@@ -22,8 +22,9 @@ public class ApiSecurityErrorHandler implements AuthenticationEntryPoint, Access
     @Override
     public void commence(HttpServletRequest request, HttpServletResponse response,
                          AuthenticationException exception) throws IOException, ServletException {
-        errorWriter.write(request, response, HttpServletResponse.SC_UNAUTHORIZED,
-                "Unauthorized", "Se requiere un token JWT válido.");
+        Object jwtError = request.getAttribute(JwtAuthenticationFilter.JWT_ERROR_ATTRIBUTE);
+        String message = jwtError instanceof String text ? text : "Se requiere un token JWT válido.";
+        errorWriter.write(request, response, HttpServletResponse.SC_UNAUTHORIZED, "Unauthorized", message);
     }
 
     @Override

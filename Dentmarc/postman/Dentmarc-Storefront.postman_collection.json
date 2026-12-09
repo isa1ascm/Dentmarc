@@ -1,156 +1,947 @@
 {
   "info": {
-    "_postman_id": "d4c804b6-6b15-4701-a900-6073c3b38b57",
-    "name": "Dentmarc - Storefront API",
-    "description": "Peticiones derivadas de las pantallas de catálogo, inicio de sesión, registro, cuenta y carrito del storefront.",
+    "_postman_id": "b7a5f0c2-6f0e-4d8e-9a55-3c1d5a8e1a42",
+    "name": "Dentmarc Storefront API",
+    "description": "API REST del storefront de Dentmarc. Ejecuta primero la carpeta 1 (el login guarda el JWT en la variable de entorno `jwt`). Las carpetas 3 y 4 usan ese JWT automáticamente (Bearer a nivel de colección).",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
-  "variable": [
-    { "key": "baseUrl", "value": "http://localhost:8080" },
-    { "key": "jwt", "value": "" },
-    { "key": "productId", "value": "1" },
-    { "key": "categoryId", "value": "1" }
-  ],
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{jwt}}",
+        "type": "string"
+      }
+    ]
+  },
   "item": [
     {
-      "name": "Autenticación",
+      "name": "1. Autenticación (público)",
       "item": [
         {
-          "name": "Iniciar sesión de cliente",
+          "name": "Registrar cliente (POST /customers)",
           "request": {
             "method": "POST",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
-            "body": {
-              "mode": "raw",
-              "raw": "{\"email\":\"mariana@clinicadental.mx\",\"contrasenia\":\"Cliente123!\"}",
-              "options": { "raw": { "language": "json" } }
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/customers",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "customers"
+              ]
             },
-            "url": { "raw": "{{baseUrl}}/api/v1/auth/login", "host": ["{{baseUrl}}"], "path": ["api", "v1", "auth", "login"] }
-          },
-          "event": [{
-            "listen": "test",
-            "script": {
-              "type": "text/javascript",
-              "exec": ["pm.test('Login correcto', function () { pm.response.to.have.status(200); });", "pm.environment.set('jwt', pm.response.json().token);"]
-            }
-          }]
-        },
-        {
-          "name": "Registrar cliente",
-          "request": {
-            "method": "POST",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
             "body": {
               "mode": "raw",
               "raw": "{\"nombre\":\"Cliente\",\"apellidos\":\"Postman\",\"email\":\"cliente-{{$guid}}@example.com\",\"telefono\":\"5512345678\",\"tipoPractica\":\"CLINICA\",\"contrasenia\":\"Cliente123!\"}",
-              "options": { "raw": { "language": "json" } }
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
             },
-            "url": { "raw": "{{baseUrl}}/api/v1/auth/register", "host": ["{{baseUrl}}"], "path": ["api", "v1", "auth", "register"] }
-          },
-          "event": [{
-            "listen": "test",
-            "script": {
-              "type": "text/javascript",
-              "exec": ["pm.test('Cuenta creada', function () { pm.response.to.have.status(201); });", "pm.environment.set('jwt', pm.response.json().token);"]
+            "auth": {
+              "type": "noauth"
             }
-          }]
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 201', function () { pm.response.to.have.status(201); });",
+                  "pm.test('Responde JSON', function () { pm.response.to.be.json; });",
+                  "pm.test('Incluye token', function () { pm.expect(pm.response.json()).to.have.property('token'); });",
+                  "pm.test('No expone la contraseña', function () { pm.expect(pm.response.text()).to.not.include('contrasenia'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Iniciar sesión (POST /tokens) - guarda el JWT",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/tokens",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "tokens"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"email\":\"mariana@clinicadental.mx\",\"contrasenia\":\"Cliente123!\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 201', function () { pm.response.to.have.status(201); });",
+                  "pm.test('Responde JSON', function () { pm.response.to.be.json; });",
+                  "pm.test('Incluye token', function () { pm.expect(pm.response.json()).to.have.property('token'); });",
+                  "pm.test('tipo = \"Bearer\"', function () { pm.expect(pm.response.json()).to.have.property('tipo', \"Bearer\"); });",
+                  "pm.environment.set('jwt', pm.response.json().token);",
+                  "pm.test('JWT guardado en el entorno', function () { pm.expect(pm.environment.get('jwt')).to.be.a('string').and.not.empty; });"
+                ]
+              }
+            }
+          ]
         }
       ]
     },
     {
-      "name": "Catálogo",
+      "name": "2. Catálogo (público)",
       "item": [
         {
           "name": "Listar categorías activas",
           "request": {
             "method": "GET",
-            "url": { "raw": "{{baseUrl}}/api/v1/categories", "host": ["{{baseUrl}}"], "path": ["api", "v1", "categories"] }
-          }
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/categories",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "categories"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Responde JSON', function () { pm.response.to.be.json; });",
+                  "pm.test('Es una lista no vacía', function () { var b = pm.response.json(); pm.expect(b).to.be.an('array').that.is.not.empty; pm.expect(b[0]).to.have.property('cantidadProductos'); });"
+                ]
+              }
+            }
+          ]
         },
         {
-          "name": "Buscar productos",
+          "name": "Listar productos",
           "request": {
             "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/products",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "products"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Responde JSON', function () { pm.response.to.be.json; });",
+                  "pm.test('Productos con DTO', function () { var b = pm.response.json(); pm.expect(b).to.be.an('array').that.is.not.empty; pm.expect(b[0]).to.have.property('sku'); pm.expect(b[0].categoria).to.have.property('nombre'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Buscar productos (search y categoryId)",
+          "request": {
+            "method": "GET",
+            "header": [],
             "url": {
               "raw": "{{baseUrl}}/api/v1/products?search={{search}}&categoryId={{categoryId}}",
-              "host": ["{{baseUrl}}"],
-              "path": ["api", "v1", "products"],
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "products"
+              ],
               "query": [
-                { "key": "search", "value": "{{search}}" },
-                { "key": "categoryId", "value": "{{categoryId}}" }
+                {
+                  "key": "search",
+                  "value": "{{search}}"
+                },
+                {
+                  "key": "categoryId",
+                  "value": "{{categoryId}}"
+                }
               ]
+            },
+            "auth": {
+              "type": "noauth"
             }
-          }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Responde JSON', function () { pm.response.to.be.json; });",
+                  "pm.test('Es una lista', function () { pm.expect(pm.response.json()).to.be.an('array'); });"
+                ]
+              }
+            }
+          ]
         },
         {
-          "name": "Ver producto",
+          "name": "Ver detalle de producto",
           "request": {
             "method": "GET",
-            "url": { "raw": "{{baseUrl}}/api/v1/products/{{productId}}", "host": ["{{baseUrl}}"], "path": ["api", "v1", "products", "{{productId}}"] }
-          }
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/products/{{productId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "products",
+                "{{productId}}"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Responde JSON', function () { pm.response.to.be.json; });",
+                  "pm.test('Incluye nombre', function () { pm.expect(pm.response.json()).to.have.property('nombre'); });",
+                  "pm.test('Incluye precio', function () { pm.expect(pm.response.json()).to.have.property('precio'); });",
+                  "pm.test('Incluye cantidadDisponible', function () { pm.expect(pm.response.json()).to.have.property('cantidadDisponible'); });"
+                ]
+              }
+            }
+          ]
         }
       ]
     },
     {
-      "name": "Cuenta y carrito (requieren JWT)",
+      "name": "3. Cuenta (requiere JWT)",
       "item": [
         {
-          "name": "Consultar cuenta",
+          "name": "Consultar mi cuenta",
           "request": {
             "method": "GET",
-            "header": [{ "key": "Authorization", "value": "Bearer {{jwt}}" }],
-            "url": { "raw": "{{baseUrl}}/api/v1/account", "host": ["{{baseUrl}}"], "path": ["api", "v1", "account"] }
-          }
-        },
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/account",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "account"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Responde JSON', function () { pm.response.to.be.json; });",
+                  "pm.test('Incluye email', function () { pm.expect(pm.response.json()).to.have.property('email'); });",
+                  "pm.test('No expone la contraseña', function () { pm.expect(pm.response.json()).to.not.have.property('contrasenia'); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "4. Carrito (requiere JWT)",
+      "item": [
         {
-          "name": "Consultar carrito",
-          "request": {
-            "method": "GET",
-            "header": [{ "key": "Authorization", "value": "Bearer {{jwt}}" }],
-            "url": { "raw": "{{baseUrl}}/api/v1/cart", "host": ["{{baseUrl}}"], "path": ["api", "v1", "cart"] }
-          }
-        },
-        {
-          "name": "Agregar producto",
+          "name": "Agregar producto al carrito",
           "request": {
             "method": "POST",
             "header": [
-              { "key": "Authorization", "value": "Bearer {{jwt}}" },
-              { "key": "Content-Type", "value": "application/json" }
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
             ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/cart/items",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "cart",
+                "items"
+              ]
+            },
             "body": {
               "mode": "raw",
               "raw": "{\"productId\":{{productId}},\"cantidad\":1}",
-              "options": { "raw": { "language": "json" } }
-            },
-            "url": { "raw": "{{baseUrl}}/api/v1/cart/items", "host": ["{{baseUrl}}"], "path": ["api", "v1", "cart", "items"] }
-          }
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Responde JSON', function () { pm.response.to.be.json; });",
+                  "pm.test('Incluye subtotal', function () { pm.expect(pm.response.json()).to.have.property('subtotal'); });",
+                  "pm.test('Carrito con 1 pieza', function () { pm.expect(pm.response.json().cantidadProductos).to.be.at.least(1); });"
+                ]
+              }
+            }
+          ]
         },
         {
           "name": "Actualizar cantidad",
           "request": {
             "method": "PUT",
             "header": [
-              { "key": "Authorization", "value": "Bearer {{jwt}}" },
-              { "key": "Content-Type", "value": "application/json" }
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
             ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/cart/items/{{productId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "cart",
+                "items",
+                "{{productId}}"
+              ]
+            },
             "body": {
               "mode": "raw",
               "raw": "{\"cantidad\":2}",
-              "options": { "raw": { "language": "json" } }
-            },
-            "url": { "raw": "{{baseUrl}}/api/v1/cart/items/{{productId}}", "host": ["{{baseUrl}}"], "path": ["api", "v1", "cart", "items", "{{productId}}"] }
-          }
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Responde JSON', function () { pm.response.to.be.json; });",
+                  "pm.test('Cantidad actualizada a 2', function () { var item = pm.response.json().items.find(function (i) { return String(i.producto.id) === pm.environment.get('productId'); }); pm.expect(item.cantidad).to.eql(2); });"
+                ]
+              }
+            }
+          ]
         },
         {
-          "name": "Quitar producto",
+          "name": "Consultar carrito",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/cart",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "cart"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Responde JSON', function () { pm.response.to.be.json; });",
+                  "pm.test('Incluye items', function () { pm.expect(pm.response.json()).to.have.property('items'); });",
+                  "pm.test('Incluye subtotal', function () { pm.expect(pm.response.json()).to.have.property('subtotal'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Quitar producto del carrito (deja el carrito limpio)",
           "request": {
             "method": "DELETE",
-            "header": [{ "key": "Authorization", "value": "Bearer {{jwt}}" }],
-            "url": { "raw": "{{baseUrl}}/api/v1/cart/items/{{productId}}", "host": ["{{baseUrl}}"], "path": ["api", "v1", "cart", "items", "{{productId}}"] }
-          }
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/cart/items/{{productId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "cart",
+                "items",
+                "{{productId}}"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Responde JSON', function () { pm.response.to.be.json; });",
+                  "pm.test('Producto retirado', function () { var ids = pm.response.json().items.map(function (i) { return String(i.producto.id); }); pm.expect(ids).to.not.include(pm.environment.get('productId')); });"
+                ]
+              }
+            }
+          ]
         }
       ]
+    },
+    {
+      "name": "5. Casos de error",
+      "item": [
+        {
+          "name": "401 - Carrito sin token",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/cart",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "cart"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 401', function () { pm.response.to.have.status(401); });",
+                  "pm.test('Responde JSON', function () { pm.response.to.be.json; });",
+                  "pm.test('status = 401', function () { pm.expect(pm.response.json()).to.have.property('status', 401); });",
+                  "pm.test('Incluye message', function () { pm.expect(pm.response.json()).to.have.property('message'); });",
+                  "pm.test('Incluye path', function () { pm.expect(pm.response.json()).to.have.property('path'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "401 - Token inválido",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/account",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "account"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "token-invalido",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 401', function () { pm.response.to.have.status(401); });",
+                  "pm.test('Responde JSON', function () { pm.response.to.be.json; });",
+                  "pm.test('status = 401', function () { pm.expect(pm.response.json()).to.have.property('status', 401); });",
+                  "pm.test('Incluye message', function () { pm.expect(pm.response.json()).to.have.property('message'); });",
+                  "pm.test('Incluye path', function () { pm.expect(pm.response.json()).to.have.property('path'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "401 - Credenciales incorrectas",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/tokens",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "tokens"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"email\":\"mariana@clinicadental.mx\",\"contrasenia\":\"Incorrecta1!\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 401', function () { pm.response.to.have.status(401); });",
+                  "pm.test('Responde JSON', function () { pm.response.to.be.json; });",
+                  "pm.test('status = 401', function () { pm.expect(pm.response.json()).to.have.property('status', 401); });",
+                  "pm.test('Incluye message', function () { pm.expect(pm.response.json()).to.have.property('message'); });",
+                  "pm.test('Incluye path', function () { pm.expect(pm.response.json()).to.have.property('path'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "400 - Registro con datos inválidos",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/customers",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "customers"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"nombre\":\"\",\"apellidos\":\"Prueba\",\"email\":\"no-es-correo\",\"telefono\":\"123\",\"tipoPractica\":\"CLINICA\",\"contrasenia\":\"corta\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 400', function () { pm.response.to.have.status(400); });",
+                  "pm.test('Responde JSON', function () { pm.response.to.be.json; });",
+                  "pm.test('status = 400', function () { pm.expect(pm.response.json()).to.have.property('status', 400); });",
+                  "pm.test('Incluye message', function () { pm.expect(pm.response.json()).to.have.property('message'); });",
+                  "pm.test('Incluye path', function () { pm.expect(pm.response.json()).to.have.property('path'); });",
+                  "pm.test('Detalla los campos inválidos', function () { pm.expect(pm.response.json().fieldErrors).to.be.an('array').that.is.not.empty; });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "409 - Registro con correo ya existente",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/customers",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "customers"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"nombre\":\"Mariana\",\"apellidos\":\"López\",\"email\":\"mariana@clinicadental.mx\",\"telefono\":\"5512345678\",\"tipoPractica\":\"CLINICA\",\"contrasenia\":\"Cliente123!\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 409', function () { pm.response.to.have.status(409); });",
+                  "pm.test('Responde JSON', function () { pm.response.to.be.json; });",
+                  "pm.test('status = 409', function () { pm.expect(pm.response.json()).to.have.property('status', 409); });",
+                  "pm.test('Incluye message', function () { pm.expect(pm.response.json()).to.have.property('message'); });",
+                  "pm.test('Incluye path', function () { pm.expect(pm.response.json()).to.have.property('path'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "400 - Id de producto no numérico",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/products/abc",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "products",
+                "abc"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 400', function () { pm.response.to.have.status(400); });",
+                  "pm.test('Responde JSON', function () { pm.response.to.be.json; });",
+                  "pm.test('status = 400', function () { pm.expect(pm.response.json()).to.have.property('status', 400); });",
+                  "pm.test('Incluye message', function () { pm.expect(pm.response.json()).to.have.property('message'); });",
+                  "pm.test('Incluye path', function () { pm.expect(pm.response.json()).to.have.property('path'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "404 - Producto inexistente",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/products/999999",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "products",
+                "999999"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 404', function () { pm.response.to.have.status(404); });",
+                  "pm.test('Responde JSON', function () { pm.response.to.be.json; });",
+                  "pm.test('status = 404', function () { pm.expect(pm.response.json()).to.have.property('status', 404); });",
+                  "pm.test('Incluye message', function () { pm.expect(pm.response.json()).to.have.property('message'); });",
+                  "pm.test('Incluye path', function () { pm.expect(pm.response.json()).to.have.property('path'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "400 - Agregar producto agotado (stock insuficiente)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/cart/items",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "cart",
+                "items"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"productId\":{{soldOutProductId}},\"cantidad\":1}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 400', function () { pm.response.to.have.status(400); });",
+                  "pm.test('Responde JSON', function () { pm.response.to.be.json; });",
+                  "pm.test('status = 400', function () { pm.expect(pm.response.json()).to.have.property('status', 400); });",
+                  "pm.test('Incluye message', function () { pm.expect(pm.response.json()).to.have.property('message'); });",
+                  "pm.test('Incluye path', function () { pm.expect(pm.response.json()).to.have.property('path'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "400 - Cantidad mayor al máximo permitido",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/cart/items",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "cart",
+                "items"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"productId\":{{productId}},\"cantidad\":5000}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 400', function () { pm.response.to.have.status(400); });",
+                  "pm.test('Responde JSON', function () { pm.response.to.be.json; });",
+                  "pm.test('status = 400', function () { pm.expect(pm.response.json()).to.have.property('status', 400); });",
+                  "pm.test('Incluye message', function () { pm.expect(pm.response.json()).to.have.property('message'); });",
+                  "pm.test('Incluye path', function () { pm.expect(pm.response.json()).to.have.property('path'); });",
+                  "pm.test('Detalla el campo cantidad', function () { pm.expect(pm.response.json().fieldErrors.map(function (e) { return e.campo; })).to.include('cantidad'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "404 - Quitar un producto que no está en el carrito",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/cart/items/{{soldOutProductId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "cart",
+                "items",
+                "{{soldOutProductId}}"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 404', function () { pm.response.to.have.status(404); });",
+                  "pm.test('Responde JSON', function () { pm.response.to.be.json; });",
+                  "pm.test('status = 404', function () { pm.expect(pm.response.json()).to.have.property('status', 404); });",
+                  "pm.test('Incluye message', function () { pm.expect(pm.response.json()).to.have.property('message'); });",
+                  "pm.test('Incluye path', function () { pm.expect(pm.response.json()).to.have.property('path'); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8080"
+    },
+    {
+      "key": "jwt",
+      "value": ""
+    },
+    {
+      "key": "productId",
+      "value": "1"
+    },
+    {
+      "key": "categoryId",
+      "value": "1"
+    },
+    {
+      "key": "search",
+      "value": "resina"
+    },
+    {
+      "key": "soldOutProductId",
+      "value": "4"
     }
   ]
 }

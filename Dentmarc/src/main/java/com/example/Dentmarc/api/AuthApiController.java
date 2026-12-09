@@ -11,16 +11,13 @@ import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.crypto.password.PasswordEncoder;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 import java.util.ArrayList;
 import java.util.Locale;
 
 @RestController
-@RequestMapping("/api/v1/auth")
+@RequestMapping("/api/v1")
 public class AuthApiController {
     private final UsuarioService usuarioService;
     private final UsuarioRepository usuarioRepository;
@@ -37,7 +34,7 @@ public class AuthApiController {
         this.apiMapper = apiMapper;
     }
 
-    @PostMapping("/register")
+    @PostMapping("/customers")
     public ResponseEntity<AuthResponse> register(@Valid @RequestBody RegisterRequest request) {
         String email = request.email().trim().toLowerCase(Locale.ROOT);
         if (usuarioRepository.findByEmail(email).isPresent()) {
@@ -57,7 +54,8 @@ public class AuthApiController {
         return ResponseEntity.status(HttpStatus.CREATED).body(authResponse(usuario));
     }
 
-    @PostMapping("/login")
+    @PostMapping("/tokens")
+    @ResponseStatus(HttpStatus.CREATED)
     public AuthResponse login(@Valid @RequestBody LoginRequest request) {
         String email = request.email().trim().toLowerCase(Locale.ROOT);
         Usuario usuario = usuarioService.autenticarUsuario(email, request.contrasenia());

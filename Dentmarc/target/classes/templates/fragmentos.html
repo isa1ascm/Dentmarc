@@ -24,8 +24,8 @@
         <a href="/inicio" class="encabezado-logo">
             <img src="/img/logo-claro.png" alt="Dentmarc Depósito Dental">
         </a>
-        <form class="buscador" method="get" action="/buscar">
-            <input type="search" name="txt_busqueda" placeholder="Buscar productos, marcas o especialidades...">
+        <form class="buscador" method="get" action="/productos">
+            <input type="search" name="buscar" placeholder="Buscar productos, marcas o especialidades...">
             <input type="submit" value="Buscar">
         </form>
         <a href="/cuenta" class="encabezado-cuenta">Mi cuenta</a>
@@ -36,9 +36,7 @@
     <label for="menu-movil" class="menu-boton">☰ Menú</label>
     <nav class="menu">
         <a href="/inicio">Inicio</a>
-        <a href="/mas-vendidos">Más vendidos</a>
         <a href="/categorias">Categorías</a>
-        <a href="/ofertas">Ofertas</a>
     </nav>
     <script th:src="@{/storefront-api.js}" defer></script>
 </header>

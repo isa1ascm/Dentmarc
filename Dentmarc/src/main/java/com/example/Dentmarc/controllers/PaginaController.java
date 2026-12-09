@@ -48,14 +48,5 @@ public class PaginaController {
 		return "productos";
 	}
 
-	@GetMapping("/mas-vendidos")
-	public String masVendidos() {
-		return "masVendidos";
-	}
-
-	@GetMapping("/ofertas")
-	public String ofertas() {
-		return "ofertas";
-	}
 
 }

@@ -38,17 +38,6 @@
 .precio del { font-size: 13px; font-weight: 400; color: var(--gris-claro); }
 .boton-agregar { background: var(--color-primario); color: var(--blanco); border: none; border-radius: 6px; width: 35px; height: 35px; font-size: 24px; cursor: pointer; }
 
-/* Beneficios */
-.beneficios { display: grid; grid-template-columns: repeat(4, 1fr); gap: 15px; margin-top: 30px; padding: 20px; background: var(--blanco); border: 1px solid var(--color-borde); border-radius: 12px; font-size: 13px; color: var(--color-texto); }
-.beneficios strong { color: var(--color-secundario); font-weight: 600; font-size: 14px; }
-
-/* Newsletter */
-.newsletter { background-color: var(--color-primario); color: var(--blanco); display: grid; grid-template-columns: 1fr 1fr; align-items: center; gap: 20px; padding: 40px 50px; }
-.newsletter h2 { color: var(--blanco); }
-.newsletter p { margin: 0; }
-.newsletter form { display: flex; gap: 8px; background: var(--blanco); padding: 6px; border-radius: 8px; }
-.newsletter input[type="email"] { flex: 1; min-width: 0; border: none; padding: 8px; }
-
 /* Responsive */
 @media (max-width: 1024px) {
     .portada { grid-template-columns: 1fr; }
@@ -57,7 +46,6 @@
     .favoritos { padding: 40px 24px; }
     .productos { grid-template-columns: repeat(2, 1fr); }
     .beneficios { grid-template-columns: repeat(2, 1fr); }
-    .newsletter { padding: 30px 24px; }
 }
 
 @media (max-width: 768px) {
@@ -67,5 +55,4 @@
     .favoritos-titulo { flex-direction: column; align-items: flex-start; gap: 8px; }
     .productos { grid-template-columns: 1fr; }
     .beneficios { grid-template-columns: 1fr; }
-    .newsletter { grid-template-columns: 1fr; padding: 30px 15px; }
 }
