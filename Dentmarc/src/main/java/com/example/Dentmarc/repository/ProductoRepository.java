@@ -4,13 +4,21 @@ import com.example.Dentmarc.models.Categoria;
 import com.example.Dentmarc.models.Producto;
 import com.example.Dentmarc.models.enums.EstadoProducto;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Lock;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
+import jakarta.persistence.LockModeType;
 
 import java.util.List;
 import java.util.Optional;
 
 @Repository
 public interface ProductoRepository extends JpaRepository<Producto, Long> {
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("select p from Producto p where p.id = :id")
+    Optional<Producto> findByIdForUpdate(@Param("id") Long id);
+
     Optional<Producto> findByNombre(String nombre);
 
     Optional<Producto> findBySKU(String SKU);

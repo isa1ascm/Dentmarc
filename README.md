@@ -27,7 +27,14 @@ Panel web independiente (Spring Boot + Thymeleaf) en `/admin`, protegido con Spr
 **Tecnologías:** Java 21, Spring Boot, Spring MVC, Thymeleaf, Spring Security,
 Spring Data JPA/Hibernate, MySQL, H2 para pruebas, Bean Validation y JJWT.
 
-## Avance 3 · API REST del storefront
+**Estructura general:**
+- `Dentmarc/src/main/java/.../api/`: endpoints REST, DTOs y autenticación JWT.
+- `Dentmarc/src/main/java/.../models/`, `repository/` y `service/`: persistencia y lógica de negocio.
+- `Dentmarc/src/main/resources/templates/` y `static/`: pantallas del storefront y JavaScript que consume la API con Fetch.
+- `Dentmarc/src/test/`: pruebas de integración con base H2.
+- `Dentmarc/postman/`: colección y entorno local para probar la API.
+
+## Avances 3 y 4 · API REST y storefront de clientes
 
 La API para el storefront está disponible bajo `/api/v1`. Los catálogos y la
 autenticación son públicos; cuenta y carrito requieren
@@ -43,14 +50,18 @@ cuenta y carrito consumen la API; el flujo del panel de administración se conse
 | Catálogo y búsqueda | `GET /api/v1/products?search=&categoryId=` | No |
 | Detalle de producto | `GET /api/v1/products/{id}` | No |
 | Mi cuenta | `GET /api/v1/account` | Sí |
+| Actualizar datos de cuenta | `PUT /api/v1/account` | Sí |
 | Ver carrito | `GET /api/v1/cart` | Sí |
 | Agregar producto al carrito | `POST /api/v1/cart/items` | Sí |
 | Actualizar o quitar producto | `PUT/DELETE /api/v1/cart/items/{productId}` | Sí |
+| Crear pedido desde el carrito | `POST /api/v1/orders` | Sí |
+| Consultar historial/detalle de pedidos | `GET /api/v1/orders[/{id}]` | Sí |
 
-Cerrar sesión no necesita endpoint: el JWT es stateless y solo se descarta en el navegador.
-
-No se exponen pedidos, pagos, direcciones ni descuentos: el storefront actual
-no ofrece esas operaciones respaldadas por datos persistentes.
+El checkout registra la dirección de entrega, guarda una copia de los productos y
+precios, descuenta existencias y registra los movimientos de inventario. Los
+pedidos comienzan con estado `RECIBIDO` y cada cliente solo puede consultar los
+suyos. El pago en línea no está integrado; cerrar sesión no necesita endpoint:
+el JWT es stateless y solo se descarta en el navegador.
 
 **Postman** (archivos en `Dentmarc/postman/`):
 1. Importa `Dentmarc-Storefront.postman_collection.json` y `Dentmarc-Local.postman_environment.json`.
