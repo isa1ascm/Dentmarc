@@ -9,9 +9,12 @@ Panel web independiente (Spring Boot + Thymeleaf) en `/admin`, protegido con Spr
 
 **Cómo ejecutarlo**
 
-1. Tener MySQL en `localhost:3306` (la base `dentmarcdb` se crea sola). Si tu usuario/contraseña no son `root`/`itson`, define las variables de entorno `DB_USERNAME` y `DB_PASSWORD`.
+1. Tener MySQL en `localhost:3306` (la base `dentmarcdb` se crea sola). Si tus credenciales de MySQL son distintas a las configuradas en `application.properties`, define las variables de entorno `DB_USERNAME` y `DB_PASSWORD`.
 2. Desde la carpeta `Dentmarc`, ejecutar `.\mvnw.cmd spring-boot:run` (Linux/macOS: `./mvnw spring-boot:run`).
-3. Entrar a <http://localhost:8080/admin/login>
+3. La tienda para clientes se abre normalmente en <http://localhost:8080/> (también está disponible en `/inicio`).
+4. Para entrar al panel administrativo, cambia directamente la ruta en el navegador a <http://localhost:8080/admin/login>. El formulario envía el inicio de sesión por `POST /admin/login`; al autenticarse correctamente, el sistema redirige a `/admin/resumen`.
+
+La tienda y el panel son partes de la misma aplicación: no se necesita cambiar el puerto ni iniciar otro programa. El panel requiere una cuenta con rol `ADMINISTRADOR`.
 
 **Datos mock iniciales** (se insertan al arrancar si las tablas están vacías)
 
