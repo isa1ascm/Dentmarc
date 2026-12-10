@@ -1,7 +1,6 @@
 (function () {
     const api = window.DentmarcAPI;
     const itemsContainer = document.getElementById("cart-items");
-    let cartIsEmpty = true;
 
     function addText(parent, tagName, className, text) {
         const element = document.createElement(tagName);
@@ -15,12 +14,10 @@
 
     function renderCart(cart) {
         itemsContainer.replaceChildren();
-        cartIsEmpty = cart.items.length === 0;
         document.getElementById("cart-product-count").textContent = String(cart.cantidadProductos);
         document.getElementById("cart-subtotal").textContent = api.formatPrice(cart.subtotal);
         document.getElementById("cart-total").textContent = api.formatPrice(cart.subtotal) + " MXN";
         document.getElementById("cart-empty").hidden = cart.items.length > 0;
-        document.getElementById("checkout-button").disabled = cart.items.length === 0;
 
         cart.items.forEach(function (item) {
             const product = item.producto;
@@ -133,35 +130,6 @@
             } else {
                 api.showMessage(document.getElementById("cart-message"), error.message, true);
             }
-        }
-    });
-
-    document.getElementById("checkout-form").addEventListener("submit", async function (event) {
-        event.preventDefault();
-        const button = document.getElementById("checkout-button");
-        button.disabled = true;
-        try {
-            const order = await api.request("/orders", {
-                method: "POST",
-                auth: true,
-                body: {
-                    direccionEntrega: document.getElementById("delivery-address").value
-                }
-            });
-            document.getElementById("delivery-address").value = "";
-            renderCart({ items: [], cantidadProductos: 0, subtotal: 0 });
-            api.showMessage(document.getElementById("checkout-message"),
-                "Pedido #" + order.id + " registrado. Puedes consultar su estado en Mi cuenta.", false);
-            await loadCart();
-            api.refreshCartCount();
-        } catch (error) {
-            if (error.status === 401) {
-                api.handleUnauthorized();
-            } else {
-                api.showMessage(document.getElementById("checkout-message"), error.message, true);
-            }
-        } finally {
-            button.disabled = cartIsEmpty;
         }
     });
 

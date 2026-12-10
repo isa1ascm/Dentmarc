@@ -21,39 +21,21 @@
 
     <div class="grid-resumen-cuenta">
         <section class="tarjeta-cuenta">
-            <h2>Datos de la cuenta</h2>
-            <form id="account-form" class="account-form">
-                <label>Nombre
-                    <input id="account-first-name" name="nombre" required minlength="3" maxlength="80">
-                </label>
-                <label>Apellidos
-                    <input id="account-last-name" name="apellidos" required minlength="2" maxlength="100">
-                </label>
-                <label>Correo electrónico
-                    <input id="account-email" name="email" type="email" readonly>
-                </label>
-                <label>Teléfono
-                    <input id="account-phone" name="telefono" type="tel" inputmode="tel"
-                           pattern="[0-9 ]{10,14}" required>
-                </label>
-                <label>Tipo de práctica
-                    <select id="account-practice" name="tipoPractica" required>
-                        <option value="CLINICA">Clínica</option>
-                        <option value="CONSULTORIO">Consultorio</option>
-                        <option value="LABORATORIO">Laboratorio</option>
-                        <option value="ESTUDIANTE">Estudiante</option>
-                    </select>
-                </label>
-                <button class="boton" type="submit">Guardar cambios</button>
-            </form>
+            <div style="display: flex; gap: 15px; margin-bottom: 15px;">
+                <div id="account-initials" style="width: 50px; height: 50px; background: #E6F5F6; color: var(--color-primario); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: bold; font-size: 1.2rem;">DM</div>
+                <div>
+                    <h3 id="account-name" style="margin: 0;">Cargando perfil...</h3>
+                    <p id="account-practice" style="margin: 0; font-size: 0.85rem; color: var(--color-primario);"></p>
+                </div>
+            </div>
+            <p id="account-email" style="margin: 5px 0; font-size: 0.9rem;"></p>
+            <p id="account-phone" style="margin: 5px 0 15px 0; font-size: 0.9rem;"></p>
+        </section>
+        <section class="tarjeta-cuenta">
+            <h2>Pedidos</h2>
+            <p class="texto-suave">El historial de pedidos estará disponible cuando se implemente el módulo de compras.</p>
         </section>
     </div>
-
-    <section class="historial-pedidos">
-        <h2>Historial de pedidos</h2>
-        <p id="orders-message" class="texto-suave" aria-live="polite">Cargando pedidos...</p>
-        <div id="order-list" class="order-list" aria-live="polite"></div>
-    </section>
 </main>
 
 <footer th:replace="~{fragmentos :: pie}"></footer>

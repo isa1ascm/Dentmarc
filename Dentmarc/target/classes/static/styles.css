@@ -129,20 +129,6 @@ body.fondo-claro {
 .tarjeta-cuenta {
     background: var(--blanco); border: 1px solid var(--color-borde); padding: 20px; border-radius: 12px;
 }
-.account-form { display: grid; gap: 14px; }
-.account-form label, .checkout-form label { display: grid; gap: 6px; font-size: 0.9rem; font-weight: 600; }
-.account-form input, .account-form select, .checkout-form textarea {
-    width: 100%; padding: 10px 12px; border: 1px solid var(--color-borde); border-radius: 8px;
-    background: var(--blanco); color: var(--color-secundario); font: inherit;
-}
-.account-form input[readonly] { background: var(--color-fondo); color: var(--color-texto); }
-.historial-pedidos { margin: 30px 0; }
-.order-list { display: grid; gap: 14px; }
-.order-card { padding: 18px; border: 1px solid var(--color-borde); border-radius: 12px; background: var(--blanco); }
-.order-card-header { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
-.order-card-header h3 { margin: 0; }
-.order-card ul { margin: 12px 0; padding-left: 22px; color: var(--color-texto); }
-.order-total { margin: 12px 0 0; text-align: right; font-weight: 700; }
 .tarjeta-cuenta-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; }
 .tarjeta-cuenta-header h3 { margin: 0; font-size: 1.1rem; }
 .link-accion { color: var(--color-primario); text-decoration: none; font-size: 0.85rem; font-weight: bold; }
