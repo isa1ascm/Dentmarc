@@ -38,23 +38,5 @@ public class ApiMapper {
                 productoRepository.countByCategoria_Id(categoria.getId()));
     }
 
-    public ApiDtos.OrderResponse toOrderResponse(Pedido pedido) {
-        List<ApiDtos.OrderItemResponse> items = pedido.getDetalles().stream()
-                .map(d -> new ApiDtos.OrderItemResponse(
-                        d.getProducto().getId(),
-                        d.getProducto().getNombre(),
-                        d.getProducto().getSKU(),
-                        d.getCantidad(),
-                        d.getPrecioUnitario(),
-                        d.getPrecioUnitario() * d.getCantidad()
-                ))
-                .toList();
-        return new ApiDtos.OrderResponse(
-                pedido.getId(),
-                pedido.getFecha(),
-                pedido.getEstadoPedido().name(),
-                pedido.getTotal(),
-                items
-        );
-    }
+
 }

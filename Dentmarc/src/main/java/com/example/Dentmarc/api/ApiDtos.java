@@ -82,12 +82,4 @@ public final class ApiDtos {
     public record ErrorResponse(String timestamp, int status, String error, String message,
                                 String path, List<FieldError> fieldErrors) {
     }
-
-    public record OrderItemResponse(Long productId, String nombre, String sku, int cantidad,
-                                    double precioUnitario, double subtotal
-    ) {}
-
-    public record OrderResponse(Long id, LocalDateTime fecha, String estado, double total,
-                                List<OrderItemResponse> items
-    ) {}
 }
